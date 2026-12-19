@@ -5,6 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tianwen Qian (钱天文) - Homepage</title>
 
+    <script>
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+        let chosenTheme;
+        try {
+            chosenTheme = localStorage.getItem("theme");
+        } catch {
+            // The browser may block storage for local files.
+        }
+        function applyTheme() {
+            const theme = chosenTheme || (systemTheme.matches ? "dark" : "light");
+            document.documentElement.dataset.theme = theme;
+            const button = document.getElementById("theme-toggle");
+            if (button) {
+                const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+                button.title = label;
+                button.setAttribute("aria-label", label);
+            }
+        }
+        applyTheme();
+        systemTheme.addEventListener("change", applyTheme);
+    </script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -230,6 +252,55 @@
             white-space: nowrap;
         }
     
+        #theme-toggle {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            align-self: center;
+            border-radius: 50%;
+            font-size: 1.1rem;
+        }
+        #theme-toggle:hover { background: #ffffff20; }
+        [data-theme="dark"] { color-scheme: dark; }
+        [data-theme="dark"] #theme-toggle .fa-moon,
+        [data-theme="light"] #theme-toggle .fa-sun { display: none; }
+
+        [data-theme="light"] {
+            color-scheme: light;
+            --primary-color: #172033;
+            --accent-color: #1759b1;
+            --border-subtle: #d5dee9;
+            --bg-subtle: #f2f6fb;
+        }
+        [data-theme="light"] body { background: #f7f9fc; }
+        [data-theme="light"] .paper-shell { background: white; }
+        [data-theme="light"] nav { background: rgb(255 255 255 / 96%); }
+        [data-theme="light"] :is(nav, .text-white, .text-slate-100) { color: var(--primary-color); }
+        [data-theme="light"] .text-slate-200 { color: #28354a; }
+        [data-theme="light"] :is(.text-slate-300, .nav-link) { color: #39485e; }
+        [data-theme="light"] :is(.text-slate-400, .text-slate-500) { color: #58677d; }
+        [data-theme="light"] :is(.text-red-500, .text-red-600) { color: #bd3030; }
+        [data-theme="light"] :is(.text-blue-400, .prose a:hover, a:not(.pub-link):hover) {
+            color: var(--accent-color);
+        }
+        [data-theme="light"] .nav-link:hover { border-color: var(--accent-color); }
+        [data-theme="light"] :is(.border-slate-600, .border-slate-700, .border-slate-800) {
+            border-color: var(--border-subtle);
+        }
+        [data-theme="light"] :is(.bg-slate-900, .news-window, .date-badge, .paper-venue-tag,
+            .pub-link:not(:hover), .pub-year-tab:not(.active):not(:hover), nav button:hover) {
+            background: var(--bg-subtle);
+            color: var(--primary-color);
+            border-color: var(--border-subtle);
+        }
+        [data-theme="light"] .news-window { scrollbar-color: #94a3b8 var(--bg-subtle); }
+        [data-theme="light"] .news-window::-webkit-scrollbar-track { background: var(--bg-subtle); }
+        [data-theme="light"] .news-window li:hover .bg-slate-900 {
+            background: #dbeafe;
+            color: #174991;
+        }
+
         @media (max-width: 960px) {
             .tight-columns {
                 grid-template-columns: 1fr;
@@ -251,7 +322,7 @@
 </head>
 <body class="text-slate-100 antialiased">
 
-    <!-- Top Navigation Bar - Dark Theme -->
+    <!-- Top Navigation Bar -->
     <nav class="bg-slate-950/95 backdrop-blur text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
         <div class="max-w-6xl mx-auto px-4">
             <div class="flex justify-between h-14">
@@ -265,7 +336,7 @@
                 </div>
     
                 <!-- Right: Desktop Menu -->
-                <div class="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-6">
+                <div class="hidden lg:flex lg:items-center lg:space-x-6 ml-auto">
                     <a href="#about" class="nav-link inline-flex items-center h-full">About</a>
                     <a href="#news" class="nav-link inline-flex items-center h-full">News</a>
                     <a href="#publications" class="nav-link inline-flex items-center h-full">Publications</a>
@@ -275,8 +346,24 @@
                     <a href="#services" class="nav-link inline-flex items-center h-full">Services</a>
                 </div>
     
+                <button type="button" id="theme-toggle" class="ml-auto lg:ml-5" aria-label="Switch theme">
+                    <i class="fas fa-sun" aria-hidden="true"></i>
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+                <script>
+                    applyTheme();
+                    document.getElementById("theme-toggle").addEventListener("click", () => {
+                        chosenTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+                        applyTheme();
+                        try {
+                            localStorage.setItem("theme", chosenTheme);
+                        } catch {
+                            // Keep the selection for this visit.
+                        }
+                    });
+                </script>
                 <!-- Right: Mobile Menu Button -->
-                <div class="-mr-2 flex items-center sm:hidden">
+                <div class="-mr-2 flex items-center lg:hidden">
                     <button type="button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="inline-flex items-center justify-center p-2 rounded-md text-slate-200 hover:text-white hover:bg-slate-800 focus:outline-none">
                         <span class="sr-only">Open main menu</span>
                         <i class="fas fa-bars text-xl"></i>
@@ -286,7 +373,7 @@
         </div>
     
         <!-- Mobile Menu (Hidden by default) -->
-        <div class="hidden sm:hidden bg-slate-900 border-t border-slate-700" id="mobile-menu">
+        <div class="hidden lg:hidden bg-slate-900 border-t border-slate-700" id="mobile-menu">
             <div class="py-2">
                 <a href="#about" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="nav-link--mobile text-slate-100 hover:text-white">About</a>
                 <a href="#news" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="nav-link--mobile text-slate-100 hover:text-white">News</a>
